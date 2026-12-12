@@ -30,6 +30,22 @@ export const metadata: Metadata = {
     "Studio Foto Kalumbang menyediakan Studio Self Foto (Portrait & Landscape) serta Studio Photobox dalam satu lokasi dengan reservasi jadwal real-time.",
 };
 
+const THEME_BOOTSTRAP_SCRIPT = `
+(function() {
+  try {
+    var saved = window.localStorage.getItem("rana-theme");
+    var isDark = saved === "dark";
+    var root = document.documentElement;
+    root.setAttribute("data-theme", isDark ? "dark" : "light");
+    if (isDark) {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
@@ -38,10 +54,16 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      data-theme="light"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${inter.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
         {children}
       </body>

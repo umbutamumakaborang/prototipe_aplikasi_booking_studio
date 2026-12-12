@@ -15,15 +15,22 @@ function subscribeTheme(callback: () => void) {
 }
 
 function getThemeSnapshot(): "light" | "dark" {
-  const saved = window.localStorage.getItem("rana-theme");
-  if (saved === "dark" || saved === "light") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  try {
+    const saved = window.localStorage.getItem("rana-theme");
+    return saved === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
 }
 
 function getServerThemeSnapshot(): "light" | "dark" {
   return "light";
+}
+
+function applyThemeToDocument(theme: "light" | "dark") {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", theme);
+  root.classList.toggle("dark", theme === "dark");
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
@@ -34,15 +41,19 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   );
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    applyThemeToDocument(theme);
   }, [theme]);
 
   const isDark = theme === "dark";
 
   function toggleTheme() {
     const next = isDark ? "light" : "dark";
-    window.localStorage.setItem("rana-theme", next);
-    document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.localStorage.setItem("rana-theme", next);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+    applyThemeToDocument(next);
     window.dispatchEvent(new Event(THEME_EVENT));
   }
 
